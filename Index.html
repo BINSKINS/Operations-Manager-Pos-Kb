@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operational Manager POS KB</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-soft: #ccfbf1;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #064e3b, #0f766e 60%, #14b8a6);
+      color: #fff;
+      padding: 32px;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 880px;
+      opacity: 0.95;
+      font-size: 16px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+
+    input, button {
+      font: inherit;
+    }
+
+    .search, .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+    }
+
+    .btn {
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 20px;
+    }
+
+    .sidebar, .card, .scoreboard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+      align-self: start;
+    }
+
+    .sidebar h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .nav-item.active, .nav-item:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .main {
+      display: grid;
+      gap: 18px;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .metric {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .metric .label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .metric .value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 5px;
+    }
+
+    .card {
+      padding: 24px;
+    }
+
+    .section { display: none; }
+    .section.active {
+      display: block;
+      animation: fade 0.2s ease;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section h2 {
+      margin-top: 0;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .section h3 {
+      margin-bottom: 8px;
+    }
+
+    .callout {
+      border-left: 5px solid var(--primary);
+      background: #f0fdfa;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+
+    .callout.warning {
+      border-left-color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .step {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      background: #fff;
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      border-radius: 50%;
+    }
+
+    .step h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+
+    .step p, .step ul {
+      margin: 0;
+    }
+
+    .step ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th { background: #f9fafb; }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin: 0 6px 6px 0;
+    }
+
+    .pill.green { background: var(--success-soft); color: #166534; }
+    .pill.yellow { background: #fef3c7; color: #92400e; }
+    .pill.red { background: var(--danger-soft); color: #991b1b; }
+    .pill.blue { background: #dbeafe; color: #1d4ed8; }
+
+    .code-block, code {
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    code { padding: 2px 6px; }
+
+    .code-block {
+      display: block;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      margin-top: 10px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .check-item input { transform: scale(1.15); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .layout, .toolbar, .scoreboard, .two-col {
+        grid-template-columns: 1fr;
+      }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <h1>Operational Manager POS KB</h1>
+      <p>This guide is for operational managers responsible for supervising Welcome Center POS use, cash drawer accuracy, teacher payout control, staff accountability, daily report review, and shift discipline.</p>
+    </header>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search" type="text" placeholder="Search manager guide... e.g. mismatch, drawer, payout" />
+      <button class="btn" onclick="checkAll()">Check all tasks</button>
+      <button class="btn primary" onclick="resetGuide()">Reset</button>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h2>Manager Sections</h2>
+        <button class="nav-item active" data-section="overview">Overview</button>
+        <button class="nav-item" data-section="daily">Daily Manager Duties</button>
+        <button class="nav-item" data-section="drawer">Cash Drawer Control</button>
+        <button class="nav-item" data-section="payouts">Teacher Payout Control</button>
+        <button class="nav-item" data-section="reports">Daily Report Review</button>
+        <button class="nav-item" data-section="staff">Staff Accountability</button>
+        <button class="nav-item" data-section="mismatch">Cash Mismatch Handling</button>
+        <button class="nav-item" data-section="weekly">Weekly Review</button>
+        <button class="nav-item" data-section="rules">Manager Rules</button>
+      </aside>
+
+      <main class="main">
+        <div class="scoreboard">
+          <div class="metric">
+            <div class="label">Main Control</div>
+            <div class="value">Cash Drawer</div>
+          </div>
+          <div class="metric">
+            <div class="label">Daily Requirement</div>
+            <div class="value">Review Report</div>
+          </div>
+          <div class="metric">
+            <div class="label">Payout Method</div>
+            <div class="value">Withdraw + Note</div>
+          </div>
+          <div class="metric">
+            <div class="label">Golden Rule</div>
+            <div class="value">Cash = Truth</div>
+          </div>
+        </div>
+
+        <section class="card section active" id="overview">
+          <h2>Overview</h2>
+          <div class="callout">
+            Operational managers are responsible for making sure the POS is used correctly, the cash drawer is accurate, teacher payouts are logged correctly, and the daily POS report is downloaded and sent to Slack.
+          </div>
+
+          <div class="two-col">
+            <div>
+              <h3>Manager Must Control</h3>
+              <span class="pill green">Opening cash</span>
+              <span class="pill green">Closing cash</span>
+              <span class="pill green">Teacher withdrawals</span>
+              <span class="pill green">Daily report</span>
+              <span class="pill green">Staff compliance</span>
+            </div>
+            <div>
+              <h3>Manager Must Prevent</h3>
+              <span class="pill red">Unlogged withdrawals</span>
+              <span class="pill red">Missing notes</span>
+              <span class="pill red">Open drawer overnight</span>
+              <span class="pill red">Shared confusion</span>
+              <span class="pill red">Skipped reports</span>
+            </div>
+          </div>
+
+          <div class="checklist">
+            <label class="check-item"><input type="checkbox" /> I understand the manager controls cash discipline and report review.</label>
+            <label class="check-item"><input type="checkbox" /> I understand staff must use drawer withdrawals for teacher payouts.</label>
+            <label class="check-item"><input type="checkbox" /> I understand every shift/day must be closed properly.</label>
+          </div>
+        </section>
+
+        <section class="card section" id="daily">
+          <h2>Daily Manager Duties</h2>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div>
+                <h3>Confirm opening cash</h3>
+                <p>At the beginning of the day, staff must count physical cash and enter that amount as the new drawer opening balance. Manager should confirm this is done correctly.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div>
+                <h3>Monitor sales behavior</h3>
+                <p>Confirm staff are using the correct products, taking only cash payments, and printing a slip for every customer.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div>
+                <h3>Monitor teacher payouts</h3>
+                <p>Every teacher payout must be entered as a drawer withdrawal with amount, payout type, and teacher name.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div>
+                <h3>Confirm closing is completed</h3>
+                <p>At the end of the day, staff must count cash, close the drawer, download the daily report, and send it to Slack.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div>
+                <h3>Review the Slack report</h3>
+                <p>The manager must check the file sent in Slack and verify it looks reasonable.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card section" id="drawer">
+          <h2>Cash Drawer Control</h2>
+          <div class="callout warning">
+            The POS drawer does not automatically know how much physical cash is inside. Each morning, staff must count the real cash and enter that amount as the opening balance.
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>What Should Happen</th>
+                <th>Manager Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Morning</td>
+                <td>Staff counts physical cash and opens a new drawer with that amount.</td>
+                <td>Opening balance equals real cash counted.</td>
+              </tr>
+              <tr>
+                <td>During Day</td>
+                <td>Cash sales increase drawer balance. Teacher payouts reduce drawer balance through withdrawals.</td>
+                <td>No cash leaves drawer without a withdrawal note.</td>
+              </tr>
+              <tr>
+                <td>Closing</td>
+                <td>Staff counts physical cash, closes drawer, and sends report.</td>
+                <td>Closing cash is reviewed against sales and withdrawals.</td>
+              </tr>
+              <tr>
+                <td>Next Morning</td>
+                <td>Staff counts physical cash again and enters actual amount.</td>
+                <td>Opening cash should normally match previous closing cash unless there was a clear reason.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout success">
+            Best practice: one drawer per day. Open in the morning, close at end of day. Do not leave the drawer open overnight.
+          </div>
+        </section>
+
+        <section class="card section" id="payouts">
+          <h2>Teacher Payout Control</h2>
+          <div class="callout danger">
+            Teacher payouts must never be entered as negative products or fake sales. They must be recorded only as drawer withdrawals.
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div>
+                <h3>Require withdrawal entry</h3>
+                <p>Any time a teacher takes cash, staff must immediately record a withdrawal in the drawer.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div>
+                <h3>Require clear payout note</h3>
+                <p>The note must include the words <strong>Teacher payout</strong>, the class type, and the teacher name.</p>
+                <div class="code-block">Teacher payout - Yoga - [Teacher Name]
+Teacher payout - Tantra - [Teacher Name]
+Teacher payout - Breathwork - [Teacher Name]</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div>
+                <h3>Review withdrawals daily</h3>
+                <p>Manager should check all withdrawals in the daily report and confirm every withdrawal has a clear teacher name.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div>
+                <h3>Investigate unclear withdrawals</h3>
+                <p>If a withdrawal has no note, unclear note, or suspicious amount, manager must ask staff immediately.</p>
+              </div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Good Note</th>
+                <th>Bad Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Teacher payout - Yoga - Charynn</td>
+                <td>teacher</td>
+              </tr>
+              <tr>
+                <td>Teacher payout - Tantra - Nam</td>
+                <td>cash out</td>
+              </tr>
+              <tr>
+                <td>Teacher payout - Breathwork - Som</td>
+                <td>paid</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card section" id="reports">
+          <h2>Daily Report Review</h2>
+          <div class="callout">
+            Staff only need to download the daily POS report and send it to Slack. Managers must review the report every day.
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div>
+                <h3>Confirm report was sent</h3>
+                <p>Check Slack and confirm the Welcome Center daily POS report file was uploaded.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div>
+                <h3>Open the report</h3>
+                <p>Review the sales, cash totals, withdrawals, and final drawer balance.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div>
+                <h3>Check withdrawal notes</h3>
+                <p>Every payout withdrawal must clearly show teacher payout and teacher name.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div>
+                <h3>Flag issues immediately</h3>
+                <p>If totals look wrong, report is missing, or notes are unclear, follow up with the staff member the same day.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="checklist">
+            <label class="check-item"><input type="checkbox" /> I checked that today’s POS report was sent to Slack.</label>
+            <label class="check-item"><input type="checkbox" /> I reviewed withdrawals and teacher payout notes.</label>
+            <label class="check-item"><input type="checkbox" /> I followed up on any unusual activity.</label>
+          </div>
+        </section>
+
+        <section class="card section" id="staff">
+          <h2>Staff Accountability</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Manager Control</th>
+                <th>Why It Matters</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Staff use their assigned login</td>
+                <td>Shows who worked and who handled the drawer.</td>
+              </tr>
+              <tr>
+                <td>Staff print a slip for every customer</td>
+                <td>Customer payment can be checked during class check-in.</td>
+              </tr>
+              <tr>
+                <td>Staff record payouts immediately</td>
+                <td>Prevents missing cash and confusion later.</td>
+              </tr>
+              <tr>
+                <td>Staff close shift properly</td>
+                <td>Keeps each day clean and separate.</td>
+              </tr>
+              <tr>
+                <td>Staff send daily report</td>
+                <td>Gives manager a daily audit trail.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout warning">
+            Managers should retrain staff immediately if they skip printing slips, forget withdrawal notes, leave the drawer open, or fail to send the report.
+          </div>
+        </section>
+
+        <section class="card section" id="mismatch">
+          <h2>Cash Mismatch Handling</h2>
+          <div class="callout danger">
+            Never force the system to match expected cash. Physical cash is the truth. If it does not match, record the real amount and investigate.
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div>
+                <h3>Recount cash</h3>
+                <p>Ask staff to recount slowly. Manager may recount again if needed.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div>
+                <h3>Check sales</h3>
+                <p>Look for wrong product, wrong quantity, cancelled order, or unpaid order.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div>
+                <h3>Check withdrawals</h3>
+                <p>Look for teacher payouts, missing notes, or payout amount mistakes.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div>
+                <h3>Ask staff immediately</h3>
+                <p>Do not wait until the next day. Ask the staff member while the shift is still fresh.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div>
+                <h3>Document the issue</h3>
+                <p>Keep a short note of what happened and whether it was resolved.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card section" id="weekly">
+          <h2>Weekly Review</h2>
+          <p>Once per week, managers should review patterns instead of only daily numbers.</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Review Item</th>
+                <th>What To Look For</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total weekly sales</td>
+                <td>Check if sales are normal compared to expected activity.</td>
+              </tr>
+              <tr>
+                <td>Total withdrawals</td>
+                <td>Check if teacher payouts look reasonable.</td>
+              </tr>
+              <tr>
+                <td>Withdrawal notes</td>
+                <td>Check that teacher names are consistently included.</td>
+              </tr>
+              <tr>
+                <td>Cash mismatches</td>
+                <td>Look for repeated issues with the same staff member or same type of mistake.</td>
+              </tr>
+              <tr>
+                <td>Missing reports</td>
+                <td>Confirm every operating day has a Slack report.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card section" id="rules">
+          <h2>Manager Rules</h2>
+          <div class="two-col">
+            <div>
+              <h3>Golden Rules</h3>
+              <ul>
+                <li>Physical cash is the source of truth.</li>
+                <li>No cash leaves the drawer without a withdrawal note.</li>
+                <li>Every teacher payout must include the teacher name.</li>
+                <li>Every day must be closed properly.</li>
+                <li>Every day must have one POS report sent to Slack.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Never Allow</h3>
+              <ul>
+                <li>Negative products for teacher payouts.</li>
+                <li>Fake sales for expenses.</li>
+                <li>Open drawer overnight without closing.</li>
+                <li>Missing or unclear withdrawal notes.</li>
+                <li>Staff using someone else’s login.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout success">
+            If staff follow the process and managers review the daily report, the system will stay clean, practical, and easy to audit.
+          </div>
+          <p class="footer-note">This KB is intended for operational managers supervising Welcome Center POS operations.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = document.querySelectorAll('.section');
+    const searchInput = document.getElementById('searchInput');
+
+    navItems.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.section;
+        navItems.forEach(item => item.classList.remove('active'));
+        sections.forEach(section => section.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(target).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) return;
+      let match = null;
+      sections.forEach(section => {
+        if (!match && section.innerText.toLowerCase().includes(query)) {
+          match = section.id;
+        }
+      });
+      if (match) {
+        navItems.forEach(item => item.classList.toggle('active', item.dataset.section === match));
+        sections.forEach(section => section.classList.toggle('active', section.id === match));
+      }
+    });
+
+    function checkAll() {
+      document.querySelectorAll('.check-item input').forEach(input => input.checked = true);
+    }
+
+    function resetGuide() {
+      document.querySelectorAll('.check-item input').forEach(input => input.checked = false);
+      searchInput.value = '';
+      navItems.forEach((item, index) => item.classList.toggle('active', index === 0));
+      sections.forEach((section, index) => section.classList.toggle('active', index === 0));
+    }
+  </script>
+</body>
+</html>
